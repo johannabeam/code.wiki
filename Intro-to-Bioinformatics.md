@@ -1,0 +1,24 @@
+### Introduction
+This is a working document of all the code and pipelines I am using for my dissertation work. I will attempt to explain the usage of them as I go along, documenting all my file locations on the Roar Collab cluster in the dut374 allocation. 
+
+This document will contain a step-by-step explanation of everything that I have done or am doing, making note of troubleshooting steps along the way. Code will be in specially formatted boxes for readability. You can find all of my pipelines/code on my github account. 
+
+### Beginning Bioinformatics and the Command Line
+Starting any project is difficult, but can be confounded by a steep learning curve, such as understanding the command line and basic coding commands. If you are unfamiliar with these, I am providing a brief overview of how to navigate through the command line here. If you are already familiar, you can skip this section. 
+
+### Navigating the command line
+
+There are a few basic commands to know and use. The first one you should know is `pwd`, which will print your working directory, telling you where you are. 
+To change where you are, the command `cd` (change directory) is your friend. Just just `cd /path/to/new/directory` to get to a forward directory or `cd ..` to move backwards (into the parent directory). You can also use `cd ~` (with a tilde) to get to your root directory. What this root directory is depends on your system. 
+To see what is inside a directory, the command `ls` will list out everything in there. However, this is a basic command, so it won't give you details on the file size, who made the file, and when it was made, for example. To do that, `ls -alth` will give you the list of objects in the directory with their file sizes in a human readable format, list them chronologically (file closest to the bottom is most recent), tell you know made the file, and its permissions. This is the list command I use the most, so I made a shortcut for it so I don't have to type out so many letters. I will go into making shortcuts (aliases) later on. 
+
+### Directories
+
+Directories are essentially folders that can hold files and other directories. To make one of these, the command `mkdir` (make directory) directory-name will make a new directory inside your current directory. To remove a directory, you need a special command `rmdir` which will delete an empty directory. 
+
+### Moving, deleting, etc
+To move a file to a different directory (or rename a file), use the command `mv file/name path/to/new/location`. To rename a file, use `mv file-name new-file-name`. That will rename the file and keep it inside the same directory. Want to copy a file to a new directory without moving it? The command `cp` will copy the file. Use it the same as the `mv` command and it will simply copy the file over to a new location. 
+
+### Aliases
+
+Creating new aliases (or shortcuts) will vastly speed up your coding process. Instead of having to type out the whole path to a directory that you use often, you can make a shortcut command that will take you there with fewer keystrokes. 
