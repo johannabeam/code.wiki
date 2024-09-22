@@ -22,3 +22,13 @@ To move a file to a different directory (or rename a file), use the command `mv 
 ### Aliases
 
 Creating new aliases (or shortcuts) will vastly speed up your coding process. Instead of having to type out the whole path to a directory that you use often, you can make a shortcut command that will take you there with fewer keystrokes. 
+For instance, I have an alias that takes me right to my own directory, one that combines `ls -arlth` into one `lh`. The way you make aliases is by going into your .bashrc file. Your bashrc lives in your personal home directory, which you can access by doing `cd ~`. Because it's a file, not a directory, you can access it using a file editor. I use VSCode (and you should, too!), which opens the file in the editor of my choice. Alternatively, you can use things like  `nano .bashrc` or `vi .bashrc` to open and edit the file. In the section `#list of paths to commonly used directories` (if you have it), you can make your shortcuts here. 
+Here are some of the shortcuts I use. Aliases are slightly different in that instead of paths, they use commands. Note that shortcuts (what I call them) use quotes around the path, and aliases use single quotes. For aliases, you can just use the alias `stat` for instance. For shortcuts, you can use `cd $shortcut`.
+
+```
+export shortcut="/path/to/shortcut/place"
+alias stat='squeue -u username'
+alias lh='ls -arlth'
+alias ca='conda activate'
+alias ma='mamba activate'
+```
