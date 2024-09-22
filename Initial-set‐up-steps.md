@@ -1,6 +1,11 @@
 Welcome to the code wiki!
 This will be my interactive page for setting up and running some basic pipeline code for running initial steps on WGS data.
 
+Fastq files the most common form of raw genomic data, and come in two main forms: single-end and paired-end reads. Single-end are one strand of reads with no matching strands. Paired-end, are as they sound, paired. This means that each forward and reverse strand of the reads must be used together to align to a single reference genome. These are usually in the format of (samplename).R1.fq.gz, or something similar. 
+Generally speaking, when you obtain raw genomic data, you should always do a quality check with a program such as FastQC, which will compile a list of stats and provide you with an output html file that you can view in your browser. 
+After visualizing the results of your data, you may need to remove the adapter sequences if they still remain. These adapters are used during the sequencing process and are not your actual organism's DNA. They are attached to the 3' end of the sequence, and should be flagged in FastQC if they are still there. 
+If your sequences do not contain any adapters, you may move on to the alignment step. 
+
 ### FastQC
 The first step is to make sure your samples sequenced well. For this, I use fastqc. It's pretty standard in the field, and outputs an html file you can look at with graphs. Plus, it's fast!
 
@@ -53,6 +58,9 @@ You will of course want to make sure the ends of your forward and backward reads
 
 ### Snakefile steps
 I generally use a snakefile to work through the next few steps because they finish up fairly quickly and it's just nice to have them move on through without my constant watch.
+
+This is the real first step in analyzing genomic data! You must align your raw reads to an assembled reference genome, which is in the .fasta format. Picking an appropriate reference genome can be tricky, but depending on what your goals are, it's usually best to pick a reference closest to your study organism. In my case, I'm using a reference genome for the Yellow-rumped Warbler, which is a closely related species that has a chromosome level reference genome.
+There are many different alignment programs to use, but my personal favorite is BWA MEM, which stands for the Burrows-Wheeler Alignment. The inputs for this program are quite simple and are outlined below. 
 
 ```
 samples = [
@@ -164,3 +172,4 @@ conda activate pipeline
 vcftools --vcf /merged/vcf/merged_ybch_hz.vcf --recode --recode-INFO-all --remove-indels --min-alleles 2 --max-alleles 2 --max-missing 0.90 --minQ 30 --maf 0.05  --out ybch_hz_filtered_mm90_mq_30_maf05
 ```
 
+There is a lot you can do with your newly filtered vcf files. You can generate a PCA plot, run a structure analysis, calculate basic population genetic statistics, or make a phylogenetic tree. We will go through a lot of these steps and talk about what kind of input data is required of each. As annoying as it may be, not every program wants the same type of file as an input. 
