@@ -21,11 +21,12 @@ mamba activate pipeline
 NGSadmix -likes /path/to/genolike/file/genolike.beagle.gz -K 2 -o ybch_ngsadmixk2 -minMaf 0.05 -P 10
 ```
 
-### PCA PLOTS, STRUCTURE ANALYSES, WINDOWED FST PLOTS, AND TRIANGLE PLOTS ###
+### PCA PLOTS, WINDOWED FST PLOTS, AND TRIANGLE PLOTS ###
 
 Before I run some of these plots, I like to have an ideal on how many populations there are, or at least what the ancestry composition is for the triangle hybrid index plots. I do all my plotting in R, but some of these figures do require you to make a few more input files for the programs.
 
 **PCA Plots**
+
 The input to the PCA plots is just your filtered vcf file! If that file is too large, though, it may take too long to read in and crash R. I run this on the cluster so I can allocate a lot of resources to R.
 I use SNPRelate, which is easy to install and use to make the plots. You can read in a csv file that has a list of your sample names along with the color you want them to be, well, colored. I put these in as hex codes so they are totally customizable.
 You do have to manually input the variance proportion into the labels on the plot after computing them, though. And you can omit or delete the last line of the plot with the text function if you do not want to have sample labels on all of your points.
@@ -64,6 +65,7 @@ dev.off()
 ```
 
 **FST Plots**
+
 For these, you will first need to compute fst values for your two "parental" or comparison species. I do this with vcftools, and it doesn't take particularly long. You can compute fst values for every single SNP, but your file will be quite large, so I do it for 10kb windows `--fst-window-size 10000` instead. You can also do it for a select chromosome if you wish `--chr chr2`.
 
 
@@ -166,4 +168,8 @@ pdf("ybch_fst_plot_zchrom.pdf",width=20,height=10)
 manhattan(zchrom, bp= "BIN_START", snp="N_VARIANTS", chr="CHR", p="W_FST", ylab = "FST", logp = FALSE, genomewideline = FALSE, suggestiveline = F, main = "virens v auricollis")
 dev.off()
 ```
+Yay! Now you've made a few different types of plots.
 
+**Triangle Plots**
+
+Triangle plots use heterozygosity values and estimates of hybrid index to plot ancestry proportions of hybrid populations. I use this for my chat data, because there is a hybrid zone.
