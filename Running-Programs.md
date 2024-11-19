@@ -21,6 +21,65 @@ mamba activate pipeline
 NGSadmix -likes /path/to/genolike/file/genolike.beagle.gz -K 2 -o ybch_ngsadmixk2 -minMaf 0.05 -P 10
 ```
 
+If you want to also make a PCA plot with the angsd genotype likelihoods, you can use the following code to do so. The `-e` flag denotes have many eigenvectors you want (though I'm pretty sure it calculates all of them...?). The `-t` flag is for how many threads you have (if you are running this on a cluster, make sure this matches how many cores you are using). Finally, if your sample size is low (I've found <100), you may need to increase the number of iterations (I think the default is 100) so that it converges. I tried 500 iterations in this case. Oh, and the output flag `-o` only needs a name/path for the file, and not a file type extension.
+```
+pcangsd -b /path/to/beagle/file/species.beagle.gz -e 4 -t 5 --iter 500 -o /path/to/output/species
+```
+NOTE: these programs DO NOT make the plots themselves, but only the *input* files for the plots! You will have to use R to make the plots themselves, which I will outline below as well.
+
+**PLOTTING NGSADMIX AND PCANGSD RESULTS**
+All plotting I do is in R for simplicity. You can of course use a different program to make your plots. I find R is suitable enough to make plots for my use/publication.
+```
+colors<-read.csv("hz_file.csv",header = T,stringsAsFactors = F) # Read in your color file. Format should just be a header with sample, color and the sample IDs and hex codes for colors.
+C <- as.matrix(read.table("pcangsd_YBCH_hz_itertest.cov")) # This is your .cov file the is the output from pcangsd
+e <- eigen(C) #Run an eigen function
+
+eigs <- e$values^2
+eigs[2]/sum(eigs)
+
+e$values/sum(e$values)
+
+pc.percent <- e$vectors*100
+head(round(pc.percent, 2)) # Find the percent variation explained by various eigenvectors
+
+
+pdf("PCAngsd1.pdf")
+# Assuming 'e' and 'pop' are your data frames. This will make a fairly simple plot.
+plot(e$vectors[,], pch = 20, cex=3, col = colors$color, xlab = "PC1, 10.72% variance", ylab = "PC2, 2.84% variance", main = "YBCH Contact Zone", cex.axis = 0.5)
+text(e$vectors[,1], e$vector[,2], labels=colors$sample, pos=4, cex=0.4) # This adds IDs to the points so you know which are which. It is optional.
+dev.off()
+
+
+# To look at other eigenvectors, we can extract them to make a plot
+# Extract eigenvectors 1 through 4
+eigenvector1 <- e$vectors[, 1]  # First eigenvector (PC1)
+eigenvector2 <- e$vectors[, 2]  # Second eigenvector (PC2)
+eigenvector3 <- e$vectors[, 3]  # Third eigenvector (PC3)
+eigenvector4 <- e$vectors[, 4]  # Fourth eigenvector (PC4)
+
+# Optionally flip vector one to make it look nicer (this is just aesthetics)
+e$vectors[,1] <- -1*e$vector[,1]
+
+# Create a scatter plot of eigenvector 1 vs eigenvector 2. This is the more sophisticated looking plot with a fancy legend and everything. 
+# You can customize where on the plot the legend sits. For my plot, it worked nicely to have this as bottomleft.
+plot(eigenvector1, eigenvector2, pch = 21, cex = 3, 
+     col = "black", 
+     bg = colors$color,
+     xlab = "PC1 %", ylab = "PC2 %", 
+     main = "YBCH Contact Zone 43,578,580 SNPs", cex.axis = 0.5)
+text(e$vectors[,1], e$vector[,2], labels=colors$sample, pos=4, cex=0.4)
+legend("bottomleft",  # Position of the legend (can be "topright", "bottomleft", or specific coordinates like c(x, y))
+       legend = c("Western", "Eastern", "Hybrids"),  # Text labels for the categories (replace with your own labels)
+       fill = c("#004488", "#5aae61", "#df65a6"),  # Colors for each category (match with your `colors$color` or other color vectors)
+       title = "Legend",  # Title of the legend
+       cex = 1,  # Font size of the legend text
+       bty = "o",  # No border around the legend (use "o" for a border)
+       box.lwd = 2,  # Set the border line width if you want a border (only if bty = "o")
+       box.col = "black",  # Color of the box
+       border = "black"
+)
+```
+
 ### PCA PLOTS, WINDOWED FST PLOTS, AND TRIANGLE PLOTS ###
 
 Before I run some of these plots, I like to have an ideal on how many populations there are, or at least what the ancestry composition is for the triangle hybrid index plots. I do all my plotting in R, but some of these figures do require you to make a few more input files for the programs.
