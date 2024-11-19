@@ -268,3 +268,34 @@ text(hi.het[,1], hi.het[,2], labels = popmap$id, cex = 1.5, col = "black", pos =
 missing.plot(hi.het)
 ```
 Now you've learned how to make triangle plots!
+
+### Making pi plot maps ###
+These can be very useful at visualizing where geographically your samples with various structure values are falling. For instance, if you want to see if individuals with mixed ancestry are coming from a certain zone (a hybrid zone!) you can just visualize the structure bars as pi charts plotted on a map. It's fantastic. 
+You can either have your gps coordinates in a separate file, or modify your structure output file to add the lat and long in there. I choose to modify it by just copy-and-pasting the lat/long using excel. Your choice.
+
+```
+# Load packages
+library(maps)
+library(plotrix)
+
+gps <- read.csv("gps_data.csv",header=TRUE) # Read input files (If you have a separate gps file)
+admix <- read.csv("ybch_hz_k2.qopt.csv", header=T) 
+
+admix$Long <- as.numeric(admix$Long) # I have my lat/long in the admix file. This is to make sure there is no bad formatting.
+
+# Plot the state map. You can also use world or others as needed.
+map('state', 
+    xlim=c(-128, -70), # Set the long bounds
+    ylim=c(26, 52), # Set the lat bounds
+    fill=TRUE, 
+    col="lightgrey")
+
+# Add axes
+map.axes(cex.axis=0.8)
+points(admix$Long, admix$Lat,
+       cex = 1, col='red', pch=19) # To add just points
+for (x in 1:nrow(admix)) {floating.pie(admix$Long[x],admix$Lat[x],  # You can modify your loop to reflect this
+                                     c(admix$pop1[x],admix$pop2[x]),radius=0.9,
+                                     col=c("#5aae61","#004488")) # Adjust colors as needed
+}
+```
