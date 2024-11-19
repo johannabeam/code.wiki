@@ -232,3 +232,39 @@ Yay! Now you've made a few different types of plots.
 **Triangle Plots**
 
 Triangle plots use heterozygosity values and estimates of hybrid index to plot ancestry proportions of hybrid populations. I use this for my chat data, because there is a hybrid zone.
+The inputs for this are a filtered vcf file, such as the ones we've used before in the tutorial, and a pop file that has population assignment for each sample in csv format. These should be labeled as P1, P2, BC1, BC2, or F1, F2 for parental populations, backcrosses, and first or second generation hybrids. 
+
+```
+library(triangulaR) # You'll just need these two packages 
+library(vcfR)
+
+# Read in the data and make the popmap. You can have these in the same csv file, but I had this info in to separate files and just combined them.
+pop <- read.csv("pop.csv") # pop assignment file
+species.colors<-read.csv("hz_longnames.csv",header = T,stringsAsFactors = F) # this just has the sample ID
+id <- species.colors$sample
+popmap <- data.frame(id, pop) # Make a dataframe with the ID and the pop assignments
+str(popmap)
+
+
+# Read in data
+vcfRdata <- read.vcfR("ybch_hz_mm80_mq_30_maf01.recode.vcf", verbose=T) # Read in your vcf file
+
+# Check to see what the individual names are
+individuals_vcfR <- colnames(vcfRdata@gt) # Your file names here MUST match those in the popmap exactly. Check this here.
+print(individuals_vcfR)
+
+vcfR.diff90 <- alleleFreqDiff(vcfR = vcfRdata, pm = popmap, p1 = "P1", p2 = "P2", difference = 0.90) # First step of the triangulaR, looking for differences. Name files if you are trying different allele frequencies!
+
+hi.het <- hybridIndex(vcfR = vcfR.diff90, pm = popmap, p1 = "P1", p2 = "P2") # Calculate the hybrid index and heterozygosity values
+
+# Generate colors (This is the color palette for the chats!)
+cols <- c("#eecc66", "#df65a6", "#004488","#5aae61") 
+
+# View triangle plot
+triangle.plot(hi.het, colors = cols, cex=5, alpha = 0.8)
+text(hi.het[,1], hi.het[,2], labels = popmap$id, cex = 1.5, col = "black", pos = 3) # Same as with the PCA plots, this just shows the sample IDs attached to the points.
+
+# If you think missing data is confounding the results in your plot, make a plot that colors the points on the plot by the missing data value.
+missing.plot(hi.het)
+```
+Now you've learned how to make triangle plots!
