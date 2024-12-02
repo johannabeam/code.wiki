@@ -299,3 +299,13 @@ for (x in 1:nrow(admix)) {floating.pie(admix$Long[x],admix$Lat[x],  # You can mo
                                      col=c("#5aae61","#004488")) # Adjust colors as needed
 }
 ```
+
+
+
+### Cline Analysis using R package `gghybrid`
+
+I'm attempting to run some cline analyses with the program outlined above, but it is quite vague on what input file it needed for the program. It states that the file needs to be "structure file or similar" but given that structure files are a bit... shall we say, old... this complicates things. I'm using angsd to make a plink file, and I might have to do some tweaking to get that file ready to input into `gghybrid`. Firstly, call angsd to make a plink file:
+```
+angsd -doPlink 2 \
+-bam /path/to/file/bam.filelist -out plink_hz -doGeno -4 -doPost 1 -doMajorMinor 1 -GL 1 -doCounts 1 -doMaf 2 -postCutoff 0.99  -SNP_pval 1e-6 -geno_minDepth 4
+```
